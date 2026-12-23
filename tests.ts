@@ -5,7 +5,7 @@ import * as fs from "node:fs/promises";
   const examples = await fs.readdir("./examples");
 
   for (const example of examples) {
-    const { stdout, stderr } = await asyncExec(`FORCE_COLOR=1 npx tsx ./examples/${example}`);
+    const { stdout, stderr } = await asyncExec(`FORCE_COLOR=1 tsx ./examples/${example}`);
 
     console.log();
     console.log(`Testing ${example}:`);

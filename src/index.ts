@@ -3,9 +3,9 @@ import { stdin, stdout } from "node:process";
 import * as readline from 'node:readline/promises';
 
 const menu: Record<string, any> = {
-  "1": ["JS Object", "npx tsx ./examples/object.ts"],
-  "2": ["Simple Map", "npx tsx ./examples/map.ts"],
-  "3": ["Complex Map", "npx tsx ./examples/complex-map.ts"],
+  "1": ["JS Object", "tsx ./examples/object.ts"],
+  "2": ["Simple Map", "tsx ./examples/map.ts"],
+  "3": ["Complex Map", "tsx ./examples/complex-map.ts"],
   "q": ["to quit"],
 };
 const menuKeys = Object.keys(menu);
