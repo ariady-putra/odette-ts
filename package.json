@@ -1,0 +1,30 @@
+{
+  "name": "@melissa-s11n/odette",
+  "version": "0.0.1",
+  "description": "Odette",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    "./s11n": "./dist/s11n.js",
+    "./Option": "./dist/option.js"
+  },
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "test": "tsx tests.ts",
+    "build": "tsc",
+    "pack": "npm pack",
+    "publish": "npm publish --access public"
+  },
+  "keywords": [],
+  "author": "Ariady Putra <ariady.putra@gmail.com> (https://github.com/ariady-putra)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "dependencies": {
+    "@ckb-ccc/core": "^1.25.1"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}
