@@ -129,7 +129,7 @@ assert.deepEqual(
   issuers.map(
     (issuer) =>
       new Map(
-        issuer.keys().map(
+        [...issuer.keys()].map(
           (key) =>
             [key, toString(issuer.get(key))]
         )
