@@ -1,1 +1,232 @@
-# Odette
+# <div align="center">Odette</div>
+
+> _<div align="center">Teleport Anywhere</div>_
+
+Odette is a lightweight serialization system designed for environments where every byte and every CPU cycle counts. It bridges the gap between the flexibility of JSON and the performance of binary formats, allowing you to store complex nested structures while maintaining the ability to retrieve specific fields without parsing the entire message.
+
+## Usage Example
+
+```ts
+import { encode, decode, toString, toNumber, toBoolean } from "@melissa-s11n/odette";
+
+const data = {
+  name: "Melissa", //       fieldIndex: 0
+  timestamp: 1234567890, // fieldIndex: 1
+  admin: true, //           fieldIndex: 2
+};
+
+const encoded = encode(data);
+// Uint8Array(17) [1, 5, 12, 16, 17, 77, 101, 108, 105, 115, 115, 97, 210, 2, 150, 73, 1]
+
+const decoded = {
+  name: toString(decode(encoded, 0)), //      decode(encoded,0): O(1) time complexity
+  timestamp: toNumber(decode(encoded, 1)), // decode(encoded,1): O(1) time complexity
+  admin: toBoolean(decode(encoded, 2)), //    decode(encoded,2): O(1) time complexity
+};
+
+assert.deepEqual(decoded, data);
+```
+
+Odette really shines if you only need to read select fields from the encoded data.
+For example, to decode some deep nested fields: `decode(encoded, i, j, k, l, ...)`;
+
+More examples at [`./examples/`](./examples/).
+
+## Installation
+
+There are several ways to use the library, depending on your needs and preference:
+
+- Just copy [`./lib/`](./lib/) into your project
+  - or if you don't need `Option` type, just copy [`s11n.ts`](./lib/s11n.ts)
+- Run (`p`)`npm i @melissa-s11n/odette`
+- TODO: (`p`)`npm i <github_hosted_archive>`
+
+## Supported Value Types
+
+- Unbounded text (`string`)
+- Unsigned integer (`number` and `bigint`)
+- Boolean (`true` decodes into `1`, and `false` into `0`)
+- Array and nested/recursive object
+- Null (decodes into `[]`)
+- Undefined (decodes into `[]`)
+- Option [wrapper](./lib/option.ts):
+  - `none` (decodes into `[]`)
+  - `some(T)` (decodes into `[T]`)
+
+> [!NOTE]
+> The underlying encoder doesn't care WHAT type of data you store, it only cares WHERE you store the data.
+> The decoder is NOT type-aware, type-conversion is the responsibility of the consumer.
+
+### Unsupported Value Types
+
+- Negative `number`
+- Negative `bigint`
+- Floating `number`
+- Symbol
+- Function
+
+A possible solution to encode negative and/or floating numbers is by representing them as objects.
+For example, to encode `-1234.56789000`:
+
+```ts
+{ negative: true, value: 1_234_5678_9000n, decimal: 8 }
+```
+
+And then it's up to the consumer on how to work with the decoded object.
+
+## Why Use Odette
+
+Serialization typically involves a trade-off between flexibility (schema-less but slow) and performance (fast but rigid). Odette offers an alternative, it is schema-less but performant. It features:
+
+- [Extreme space-efficiency](#space-efficiency)
+- [Zero-copy](#zero-copy)
+- [Near-instant decoding](#near-instant-decoding)
+
+### Comparison With Other Serialization Formats
+
+Sample data:
+
+```json
+{ "name": "CKB", "symbol": "CKB", "decimals": 8, "totalSupply": 33600000000 }
+```
+
+| Format              |      Size | Canonical | Zero-copy | Schema    |
+| :------------------ | --------: | :-------: | :-------: | :-------- |
+| JSON (pretty-print) | ~80 bytes |    No     |    No     | Implicit  |
+| JSON (trimmed)      |  68 bytes |    No     |    No     | Implicit  |
+| Protobuf            | ~35 bytes |    No     |  Partial  | .proto    |
+| Molecule (struct)   |  81 bytes |    Yes    |    Yes    | .mol      |
+| Odette              |  18 bytes |    No     |    Yes    | Agreement |
+
+(Molecule vs JSON vs Protobuf comparison source: [here](https://website-sooty-chi-72.vercel.app/lessons/11-molecule-serialization))
+
+#### Odette:
+
+```ts
+import { encode, decode, toString, toNumber } from "@melissa-s11n/odette";
+
+const data = { name: "CKB", symbol: "CKB", decimals: 8, totalSupply: 33600000000 };
+
+const encoded = encode(data);
+console.log(encoded);
+// Uint8Array(18) [
+//    1,   6,   9, 12, 13, 18, 67,
+//   75,  66,  67, 75, 66,  8,  0,
+//   80, 183, 210,  7
+// ]
+
+const decoded = {
+  name: toString(decode(encoded, 0)),
+  symbol: toString(decode(encoded, 1)),
+  decimals: toNumber(decode(encoded, 2)),
+  totalSupply: toNumber(decode(encoded, 3)),
+};
+assert.deepEqual(decoded, data);
+```
+
+## Space Efficiency
+
+Odette maximizes space-efficiency by separation of concern, where type-conversion is the responsibility of the consumer, not the decoder. The serialized data is a compact header and a raw data body.
+
+- **Header**: A list of offsets defining the boundaries of each field.
+- **Body**: A continuous sequence of data without delimiters.
+
+The system uses a _byte-scheme_ mechanism enabling **adaptive offset byte size**. Because the data body can contain other encoded objects, each nested level can use its own independent _byte-scheme_ to minimize overhead.
+
+### Adaptive Offset Byte Size
+
+Adaptive offset byte size allows different parts of the object to use the smallest possible _byte-scheme_ to determine the size of each offset-byte. The serializer automatically adjusts the size of its internal offsets based on the total size of the data. This prevents small objects from being bloated by oversized headers, ensuring encoded data remains as compact as possible without manual configuration.
+
+Message header structure is as follows:
+
+```
+Header: [byte-scheme][offset-0][offset-1]..repeat..[offset-last]
+```
+
+Concrete example:
+
+```
+Header: [1, 6, 9, 12, 13, 18]
+```
+
+This means:
+
+- `[1]`: byte-scheme 1 (offset byte size for this group is 1-byte)
+- `[6, 9, ..]`: the boundary offsets/indices of each item in the group
+- `[.., 18]`: `[18]` is the last item end-bound, which also serves as the total message length of this group
+
+Another example:
+
+```
+Header: [2, 0, 5, 0, 12, .., ..]
+```
+
+This means:
+
+- `[2]`: byte-scheme 2 (offset byte size for this group is 2-byte)
+- `[0, 5]`: the start index of the first item is $\text{numLeFromBytes}([0,5]) = {1280}$ and the total message length of this group is **located** at `[1278..1280]`
+
+The implication is that the root object might use a larger byte-scheme while nested objects with short length use a smaller byte-scheme.
+For example:
+
+```json
+{ // Header with byte-scheme:2 [2, c1, c1, c2, c2, .., ..]
+  "parent": "Large root object",
+  "children": [
+    { // Header with byte-scheme:1 [1, n, t, l]
+      "name": "Child 1", // [n..t]
+      "ticker": "CLD1",  // [t..l]
+    },
+    ...,
+    { // Header with byte-scheme:1 [1, n, t, l]
+      "name": "Child Z", // [n..t]
+      "ticker": "CLDZ",  // [t..l]
+    },
+  ],
+  ...,
+}
+```
+
+The encoder supports up until **byte-scheme**:`255`, this translates to maximum message length: ${256}^{255}$ bytes ($\sim{10}^{584}$ quettabytes including the header).
+
+## Zero Copy
+
+Zero-copy is a technique to access data without the making unnecessary copies between memory buffers. Odette is zero-copy, meaning it doesn't duplicate any of the original bytes.
+
+### Buffer Slicing
+
+Instead of copying data into new objects or arrays, Odette returns a "view" (a subarray) of the original buffer. This means decoding costs almost nothing in terms of memory and puts zero pressure on the Garbage Collector (GC), regardless of how large the data is.
+
+```ts
+export function decode(encoded: ccc.Bytes, ...fieldIndex: number[]): ccc.Bytes {
+  const [curr, ...next] = fieldIndex;
+
+  const [byteScheme] = encoded;
+
+  const b = 1 + curr * byteScheme;
+  const e = 1 + (curr + 1) * byteScheme;
+
+  const begin = toNumber(encoded.subarray(b, b + byteScheme));
+  const end = toNumber(encoded.subarray(e, e + byteScheme));
+
+  const decoded = encoded.subarray(begin, end); // Uint8Array view
+
+  return next.length ? decode(decoded, ...next) : decoded;
+}
+```
+
+That's it, this 15 lines of code is the entire logic of the decoder.
+
+## Near Instant Decoding
+
+Most serializers are like a book that requires you to read page-by-page to find a sentence. Odette is like a book with a perfect index. By using a **jump table header**, the decoder can _teleport_ directly to the required field.
+
+### Jump Table Header
+
+Instead of parsing an entire message from start to finish, Odette uses a jump table header that acts like a set of pointers. Retrieval time depends only on how deep the field is nested, not how large the overall object is, allowing you to _teleport_ by field coordinates to retrieve data at near-instant.
+
+The decoding time complexity is $O(\text{depth})$. If your data structure is flat, having only 1 level, then accessing any fields is $O(1)$, because $\text{depth} = 1$.
+
+## Behind The Name
+
+The name **Odette** comes from the term "$O(\text{depth})$", which sounds almost like "_Odette_".
