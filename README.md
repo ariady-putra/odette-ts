@@ -187,7 +187,7 @@ For example:
 }
 ```
 
-The encoder supports up until **byte-scheme**:`255`, this translates to maximum message length of ${256}^{255}$ bytes ($\sim{10}^{584}$ quettabytes including the header).
+The encoder supports up until **byte-scheme**:`255`, this translates to max message length: ${256}^{255}$ bytes ($\sim{10}^{584}$ quettabytes including the header).
 
 ## Zero Copy
 
