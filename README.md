@@ -7,7 +7,7 @@ Odette is a lightweight serialization system designed for environments where eve
 ## Usage Example
 
 ```ts
-import { encode, decode, toString, toNumber, toBoolean } from "@melissa-s11n/odette";
+import { encode, decode, toString, toNumber, toBoolean } from "@melissa-s11n/odette/s11n";
 
 const data = {
   name: "Melissa", //       fieldIndex: 0
@@ -103,7 +103,7 @@ Sample data:
 #### Odette:
 
 ```ts
-import { encode, decode, toString, toNumber } from "@melissa-s11n/odette";
+import { encode, decode, toString, toNumber } from "@melissa-s11n/odette/s11n";
 
 const data = { name: "CKB", symbol: "CKB", decimals: 8, totalSupply: 33600000000 };
 
