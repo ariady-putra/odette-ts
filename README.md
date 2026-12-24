@@ -37,12 +37,9 @@ More examples at [`./examples/`](./examples/).
 
 ## Installation
 
-There are several ways to use the library, depending on your needs and preference:
-
-- Just copy [`./lib/`](./lib/) into your project
-  - or if you don't need `Option` type, just copy [`s11n.ts`](./lib/s11n.ts)
-- Run (`p`)`npm i @melissa-s11n/odette`
-- TODO: (`p`)`npm i <github_hosted_archive>`
+```bash
+pnpm i @melissa-s11n/odette
+```
 
 ## Supported Value Types
 
