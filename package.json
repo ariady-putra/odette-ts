@@ -12,9 +12,7 @@
   "scripts": {
     "dev": "tsx src/index.ts",
     "test": "tsx tests.ts",
-    "build": "tsc",
-    "pack": "npm pack",
-    "publish": "npm publish --access public"
+    "build": "tsc"
   },
   "keywords": [],
   "author": "Ariady Putra <ariady.putra@gmail.com> (https://github.com/ariady-putra)",
