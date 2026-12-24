@@ -191,7 +191,7 @@ The encoder supports up until **byte-scheme**:`255` (maximum message length: ${2
 
 ## Zero Copy
 
-Zero-copy is a technique to access data without the making unnecessary copies between memory buffers. Odette is zero-copy, meaning it doesn't duplicate any of the original bytes.
+Zero-copy is a technique to access data without the making unnecessary copies between memory buffers. Odette's decoder is zero-copy, meaning it doesn't duplicate any of the original bytes.
 
 ### Buffer Slicing
 
