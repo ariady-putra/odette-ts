@@ -187,7 +187,7 @@ For example:
 }
 ```
 
-The encoder supports up until **byte-scheme**:`255`, this translates to maximum message length: ${256}^{255}$ bytes ($\sim{10}^{584}$ quettabytes including the header).
+The encoder supports up until **byte-scheme**:`255`, this translates to maximum message length of ${256}^{255}$ bytes ($\sim{10}^{584}$ quettabytes including the header).
 
 ## Zero Copy
 
@@ -229,4 +229,4 @@ The decoding time complexity is $O(\text{depth})$. If your data structure is fla
 
 ## Behind The Name
 
-The name **Odette** comes from the term "$O(\text{depth})$", which sounds almost like "_Odette_".
+The name **Odette** comes from the term $O(\text{depth})$, which sounds almost like "_Odette_".
