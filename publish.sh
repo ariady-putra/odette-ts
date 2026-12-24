@@ -7,5 +7,5 @@ pnpm test
 pnpm build
 pnpm pack
 
-# pnpm publish --access public
+pnpm publish --access public
 pnpm publish --registry https://npm.pkg.github.com
