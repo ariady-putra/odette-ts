@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-pnpm version $1 --allow-same-version
+pnpm version $1 --allow-same-version --recursive
 
 pnpm test
 pnpm build
