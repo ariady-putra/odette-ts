@@ -41,7 +41,7 @@ export const isSome =
  * assert.ok(Option.isSome(decode(encoded, 0)));
  * ```
  * 
- * @param encoded The serialized object (`Uint8Array`).
+ * @param encoded The serialized `Option` (`none` or `some(T)`).
  * @param convert The conversion function (e.g., `toString`,
  * or `toNumber`, or `toBoolean`, etc.).
  * 
