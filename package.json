@@ -6,7 +6,7 @@
     "dist"
   ],
   "exports": {
-    "./s11n": "./dist/s11n.js",
+    ".": "./dist/s11n.js",
     "./Option": "./dist/option.js"
   },
   "scripts": {
