@@ -30,6 +30,9 @@ assert.deepEqual(decoded, data);
 Odette really shines if you only need to read select fields from the encoded data.
 For example, to decode some deep nested fields: `decode(encoded, i, j, k, l, ...)`;
 
+As you can see, object fields are accessed by their _coordinates_ (not byte-array indices);
+message consumers and producers just need to agree on the order of the fields.
+
 More examples at [`./examples/`](./examples/).
 
 ## Installation
@@ -195,7 +198,7 @@ Zero-copy is a technique to access data without the making unnecessary copies be
 
 ### Buffer Slicing
 
-Instead of copying data into new objects or arrays, Odette returns a "view" (a subarray) of the original buffer. This means decoding costs almost nothing in terms of memory and puts zero pressure on the Garbage Collector (GC), regardless of how large the data is.
+Because the decoder accesses `Uint8Array` views instead of copying any bytes, it avoids allocating a separate byte buffer for the decoded value.
 
 ```ts
 export function decode(encoded: ccc.Bytes, ...fieldIndex: number[]): ccc.Bytes {
