@@ -1,7 +1,7 @@
 import * as s11n from "./s11n";
 
 export const none = [];
-export const some = <T>(value: T) => [value];
+export const some = <T>(value: T): [T] => [value];
 
 /**
  * Checks if the serialized `Option` represents a `none` value.
