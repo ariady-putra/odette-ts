@@ -4,27 +4,31 @@ export const none = [];
 export const some = <T>(value: T) => [value];
 
 /**
- * Checks if the decoded bytes represent a `none` value.
+ * Checks if the serialized `Option` represents a `none` value.
  * 
- * @param decoded The deserialized field value (`Uint8Array`).
+ * @param encodedOption The serialized `Option` (`none` or `some(T)`).
  * 
- * @returns `true` if the value is `none`.
+ * @returns `true` if the serialized `Option` is `none`.
  */
-export const isNone = s11n.isNull;
+export const isNone =
+  (encodedOption: Uint8Array) =>
+    s11n.isNull(encodedOption);
 
 /**
- * Checks if the decoded bytes represent `some` value.
+ * Checks if the serialized `Option` represents `some` value.
  * 
- * @param decoded The deserialized field value (`Uint8Array`).
+ * @param encodedOption The serialized `Option` (`none` or `some(T)`).
  * 
- * @returns `true` if the value is NOT `none`.
+ * @returns `true` if the serialized `Option` is NOT `none`.
  */
 export const isSome =
-  (decoded: Uint8Array) =>
-    !isNone(decoded);
+  (encodedOption: Uint8Array) =>
+    !isNone(encodedOption);
 
 /**
- * Converts some serialized value into `Option`.
+ * Decodes a serialized `Option` (e.g.,
+ * `Uint8Array(11) [1, 3, 11, 60, 98, 111, 100, 121, 32, 47, 62]`
+ * into `Option.some("<body />")`).
  * 
  * Example:
  * 
@@ -41,14 +45,14 @@ export const isSome =
  * assert.ok(Option.isSome(decode(encoded, 0)));
  * ```
  * 
- * @param encoded The serialized `Option` (`none` or `some(T)`).
- * @param convert The conversion function (e.g., `toString`,
- * or `toNumber`, or `toBoolean`, etc.).
+ * @param encodedOption The serialized `Option` (`none` or `some(T)`).
+ * @param convert The conversion function (e.g., `toString`, or `toNumber`,
+ * or `toBoolean`, etc.).
  * 
  * @returns `Option.none` or `some` depending on the data.
  */
 export const decode =
-  <T>(encoded: Uint8Array, convert: (decoded: Uint8Array) => T) =>
-    isNone(encoded) ? none : some(
-      convert(s11n.decode(encoded, 0))
+  <T>(encodedOption: Uint8Array, convert: (unwrappedSome: Uint8Array) => T) =>
+    isNone(encodedOption) ? none : some(
+      convert(s11n.decode(encodedOption, 0))
     );
