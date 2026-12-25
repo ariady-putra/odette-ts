@@ -2,7 +2,7 @@
 
 > _<div align="center">Teleport Anywhere</div>_
 
-Odette is a lightweight serialization system optimized for extreme space-efficiency and low-cost decoding. It combines the flexibility of a schema-less format with the performance of binary serialization, allowing you to store complex nested structures while retrieving specific fields via coordinates. This enables you to _teleport_ to a value without decoding any sibling values or parsing the intermediate parent structures leading to it.
+Odette is a lightweight serialization system optimized for extreme space-efficiency and low-cost decoding. It combines the flexibility of a schema-less format with the performance of binary serialization, allowing you to store complex nested structures while retrieving specific fields via coordinates. This enables you to _teleport_ to a value without decoding any sibling values or reading the parent objects.
 
 ## Usage Example
 
@@ -188,7 +188,7 @@ The encoder supports up until **byte-scheme**:`255` (maximum message length: ${2
 
 ## Zero Copy
 
-Zero copy is a technique to access data without making unnecessary copies between memory buffers. Odette's decoder is zero copy, meaning it doesn't duplicate any of the original bytes, significantly reducing memory pressure and garbage collection overhead.
+Zero copy is a technique to access data without making unnecessary copies between memory buffers. Odette's decoder is zero copy, meaning it doesn't duplicate any of the original bytes, avoiding a separate byte-buffer allocation for the decoded value.
 
 ### Buffer Slicing
 
