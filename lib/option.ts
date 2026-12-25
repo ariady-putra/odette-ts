@@ -1,4 +1,4 @@
-import * as s11n from "./s11n";
+import * as s11n from "./s11n.js";
 
 export const none = [];
 export const some = <T>(value: T): [T] => [value];
