@@ -7,7 +7,4 @@ pnpm test
 pnpm build
 pnpm pack
 
-pnpm logout
-pnpm login
-
-pnpm publish --access public --registry https://registry.npmjs.org/
+pnpm publish --access public --registry https://registry.npmjs.org/ --tag latest
