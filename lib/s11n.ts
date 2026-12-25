@@ -1,4 +1,4 @@
-import { ccc } from "@ckb-ccc/core";
+import { concatUint8Arrays, stringToUint8Array, uint8ArrayToString } from "uint8array-extras";
 
 /**
  * Serializes an object.
@@ -19,7 +19,7 @@ import { ccc } from "@ckb-ccc/core";
  * 
  * @returns The serialized object in `Uint8Array`.
  */
-export function encode(data: Object): ccc.Bytes {
+export function encode(data: Object): Uint8Array {
   const values = Object.values(data ?? []);
   const fieldCount = values.length;
 
@@ -32,7 +32,7 @@ export function encode(data: Object): ccc.Bytes {
     switch (typeOfValue) {
       case "string":
         {
-          const bytes = ccc.bytesFrom(value, "utf8");
+          const bytes = stringToUint8Array(value);
           fieldValues.push(bytes);
           fieldLengths.push(bytes.length);
           totalLength += BigInt(bytes.length);
@@ -42,7 +42,7 @@ export function encode(data: Object): ccc.Bytes {
       case "number":
       case "bigint":
         {
-          const bytes = ccc.numLeToBytes(value);
+          const bytes = numToBytesLE(value);
           fieldValues.push(bytes);
           fieldLengths.push(bytes.length);
           totalLength += BigInt(bytes.length);
@@ -51,7 +51,7 @@ export function encode(data: Object): ccc.Bytes {
 
       case "boolean":
         {
-          const bytes = ccc.numLeToBytes(value ? 1 : 0);
+          const bytes = numToBytesLE(value ? 1 : 0);
           fieldValues.push(bytes);
           fieldLengths.push(bytes.length);
           totalLength += BigInt(bytes.length);
@@ -110,14 +110,14 @@ export function encode(data: Object): ccc.Bytes {
     [headerLength],
   );
 
-  return ccc.bytesConcat(
-    [byteScheme],
+  return concatUint8Arrays([
+    new Uint8Array([byteScheme]),
     ...offsets.map(
       (offset) =>
-        ccc.numLeToBytes(offset, byteScheme)
+        numToBytesLE(offset, byteScheme)
     ),
     ...fieldValues,
-  );
+  ]);
 }
 
 /**
@@ -127,7 +127,7 @@ export function encode(data: Object): ccc.Bytes {
  * 
  * @returns The header length in bytes.
  */
-export function headerLength(encoded: ccc.Bytes) {
+export function headerLength(encoded: Uint8Array) {
   const [byteScheme] = encoded;
   return toNumber(encoded.subarray(1, 1 + byteScheme));
 }
@@ -144,7 +144,7 @@ export function headerLength(encoded: ccc.Bytes) {
  * 
  * @returns `true` if the length is consistent, otherwise `false`.
  */
-export function verifyMessageLength(encoded: ccc.Bytes) {
+export function verifyMessageLength(encoded: Uint8Array) {
   const [byteScheme] = encoded;
   const h = headerLength(encoded);
   return encoded.length === toNumber(encoded.subarray(h - byteScheme, h));
@@ -158,7 +158,7 @@ export function verifyMessageLength(encoded: ccc.Bytes) {
  * 
  * @returns `true` if the header indicates no fields.
  */
-export function isEmpty(encoded: ccc.Bytes) {
+export function isEmpty(encoded: Uint8Array) {
   const [byteScheme, h] = encoded;
   const l = headerLength(encoded);
 
@@ -193,7 +193,7 @@ export function isEmpty(encoded: ccc.Bytes) {
  * 
  * @returns The number of fields of the given object.
  */
-export function fieldCount(encoded: ccc.Bytes, ...fieldIndex: number[]) {
+export function fieldCount(encoded: Uint8Array, ...fieldIndex: number[]) {
   const decoded = fieldIndex.length ? decode(encoded, ...fieldIndex) : encoded;
   const [byteScheme] = decoded;
   return (headerLength(decoded) - 1) / byteScheme - 1;
@@ -291,7 +291,7 @@ export const arrayLength = elementCount;
  * 
  * @returns The bytes of the value.
  */
-export function decode(encoded: ccc.Bytes, ...fieldIndex: number[]): ccc.Bytes {
+export function decode(encoded: Uint8Array, ...fieldIndex: number[]): Uint8Array {
   const [curr, ...next] = fieldIndex;
 
   const [byteScheme] = encoded;
@@ -315,7 +315,7 @@ export function decode(encoded: ccc.Bytes, ...fieldIndex: number[]): ccc.Bytes {
  * 
  * @returns `true` if the value is null/undefined.
  */
-export function isNull(decoded: ccc.Bytes) {
+export function isNull(decoded: Uint8Array) {
   const [byteScheme, a, ...z] = decoded;
   return decoded.length === 1 + byteScheme &&
     a === 1 + byteScheme &&
@@ -346,8 +346,8 @@ export const isUndefined = isNull;
  * @returns The UTF-8 string.
  */
 export const toString =
-  (decoded: ccc.Bytes) =>
-    ccc.bytesTo(decoded, "utf8");
+  (decoded: Uint8Array) =>
+    uint8ArrayToString(decoded);
 
 /**
  * Converts some bytes into `bigint` assuming little-endian order.
@@ -363,9 +363,15 @@ export const toString =
  * 
  * @returns The `bigint`.
  */
-export const toBigint =
-  (decoded: ccc.Bytes) =>
-    ccc.numLeFromBytes(decoded);
+export function toBigint(decoded: Uint8Array) {
+  let big = 0n;
+
+  for (let i = 0; i < decoded.byteLength; i++) {
+    big |= BigInt(decoded[i]) << BigInt(i * 8);
+  }
+
+  return big;
+}
 
 /**
  * Converts some bytes into `number` assuming little-endian order.
@@ -384,7 +390,7 @@ export const toBigint =
  * @returns The `number`.
  */
 export const toNumber =
-  (decoded: ccc.Bytes) =>
+  (decoded: Uint8Array) =>
     Number(toBigint(decoded));
 
 /**
@@ -402,6 +408,36 @@ export const toNumber =
  * @returns `false` if the decoded data equals 0, otherwise `true`.
  */
 export const toBoolean =
-  (decoded: ccc.Bytes) =>
+  (decoded: Uint8Array) =>
     toBigint(decoded) !== 0n;
 //#endregion
+
+/**
+ * Converts number into bytes (Little-Endian).
+ * 
+ * @param num The number to convert.
+ * @param bytes An optional byte array size. If not provided, the smallest size is used.
+ * 
+ * @returns The byte array representation of the number (Little-Endian).
+ */
+function numToBytesLE(num: number | bigint, bytes?: number) {
+  let big = BigInt(num);
+  if (big < 0n) {
+    if (!bytes) throw Error(
+      "negative number can not be serialized without knowing bytes length");
+
+    big = (1n << BigInt(bytes * 8)) + big;
+    if (big < 0n) throw Error("negative number underflow");
+  }
+  if (bytes && big >= 2n ** BigInt(bytes * 8)) throw new Error("number overflow");
+
+  const len = bytes ?? (big === 0n ? 1 : Math.ceil(big.toString(2).length / 8));
+  const arr = new Uint8Array(len);
+
+  for (let i = 0; i < len; i++) {
+    arr[i] = Number(big & 0xFFn);
+    big = big >> 8n;
+  }
+
+  return arr;
+}

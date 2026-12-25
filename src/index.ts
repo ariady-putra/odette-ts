@@ -1,6 +1,6 @@
 import { asyncExec } from "./utils";
 import { stdin, stdout } from "node:process";
-import * as readline from 'node:readline/promises';
+import * as readline from "node:readline/promises";
 
 const menu: Record<string, any> = {
   "1": ["JS Object", "tsx ./examples/object.ts"],
