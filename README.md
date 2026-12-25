@@ -2,7 +2,7 @@
 
 > _<div align="center">Teleport Anywhere</div>_
 
-Odette is a lightweight serialization system designed for environments where every byte and every CPU cycle counts. It bridges the gap between the flexibility of JSON and the performance of binary formats, allowing you to store complex nested structures while maintaining the ability to retrieve specific fields without parsing the entire message.
+Odette is a lightweight serialization system optimized for extreme space-efficiency and low-cost decoding. It combines the flexibility of a schema-less format with the performance of binary serialization, allowing you to store complex nested structures while retrieving specific fields via coordinates. This enables you to _teleport_ to a value without parsing the rest of the message or any of the intermediate parent structures leading to it.
 
 ## Usage Example
 
@@ -76,7 +76,7 @@ And then it's up to the consumer on how to work with the decoded object.
 
 ## Why Use Odette
 
-Serialization typically involves a trade-off between flexibility (schema-less but slow) and performance (fast but rigid). Odette offers an alternative, it is schema-less but performant. It features:
+Odette provides the flexibility of a schema-less format with the performance of a binary one. By allowing users to retrieve specific fields without parsing the entire message, it achieves high efficiency without requiring a rigid schema. It features:
 
 - [Extreme space-efficiency](#space-efficiency)
 - [Zero-copy](#zero-copy)
@@ -126,12 +126,9 @@ assert.deepEqual(decoded, data);
 
 ## Space Efficiency
 
-Odette maximizes space-efficiency by separation of concern, where type-conversion is the responsibility of the consumer, not the decoder. The serialized data is a compact header and a raw data body.
+Odette achieves maximum space-efficiency by remaining type-agnostic, type-conversion is delegated to the consumer, allowing the decoder to operate on raw bytes only. This design results in a streamlined structure consisting of a compact header and a raw data body, entirely devoid of delimiters or redundant metadata.
 
-- **Header**: A list of offsets defining the boundaries of each field.
-- **Body**: A continuous sequence of data without delimiters.
-
-The system uses a _byte-scheme_ mechanism enabling **adaptive offset byte size**. Because the data body can contain other encoded objects, each nested level can use its own independent _byte-scheme_ to minimize overhead.
+To further minimize overhead, Odette employs **adaptive offset byte sizes**. Because the data body can contain nested encoded objects, each level can utilize its own independent _byte-scheme_, ensuring that small objects are not bloated by oversized headers.
 
 ### Adaptive Offset Byte Size
 
@@ -191,14 +188,14 @@ The encoder supports up until **byte-scheme**:`255` (maximum message length: ${2
 
 ## Zero Copy
 
-Zero-copy is a technique to access data without the making unnecessary copies between memory buffers. Odette's decoder is zero-copy, meaning it doesn't duplicate any of the original bytes.
+Zero copy is a technique to access data without making unnecessary copies between memory buffers. Odette's decoder is zero copy, meaning it doesn't duplicate any of the original bytes, significantly reducing memory pressure and garbage collection overhead.
 
 ### Buffer Slicing
 
 Because the decoder accesses `Uint8Array` views instead of copying any bytes, it avoids allocating a separate byte buffer for the decoded value.
 
 ```ts
-export function decode(encoded: ccc.Bytes, ...fieldIndex: number[]): ccc.Bytes {
+export function decode(encoded: Uint8Array, ...fieldIndex: number[]): Uint8Array {
   const [curr, ...next] = fieldIndex;
 
   const [byteScheme] = encoded;
@@ -219,7 +216,7 @@ That's it, this 15 lines of code is the entire logic of the decoder.
 
 ## Near Instant Decoding
 
-Most serializers are like a book that requires you to read page-by-page to find a sentence. Odette is like a book with a perfect index. By using a **jump table header**, the decoder can _teleport_ directly to the required field.
+While many serialization formats require linear parsing to find a specific value, akin to reading a book page-by-page, Odette uses a jump table header for direct access. This allows the decoder to _teleport_ straight to the required field without scanning the rest of the data.
 
 ### Jump Table Header
 
