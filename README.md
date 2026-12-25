@@ -2,7 +2,7 @@
 
 > _<div align="center">Teleport Anywhere</div>_
 
-Odette is a lightweight serialization system optimized for extreme space-efficiency and near-instant decoding. It combines the flexibility of a schema-less format with the performance of binary serialization, allowing you to store complex nested structures while retrieving specific fields via coordinates. This enables you to _teleport_ to a value without decoding any sibling values or building parent objects.
+Odette is a lightweight serialization system optimized for extreme space-efficiency and lightning-fast decoding. It combines the flexibility of a schema-less format with the performance of binary serialization, allowing you to store complex nested structures while retrieving specific fields via coordinates. This enables you to _teleport_ to a value without decoding any sibling values or building parent objects.
 
 ## Usage Example
 
@@ -80,7 +80,7 @@ Odette provides the flexibility of a schema-less format with the performance of 
 
 - [Extreme space-efficiency](#space-efficiency)
 - [Zero-copy](#zero-copy)
-- [Near-instant decoding](#near-instant-decoding)
+- [Lightning-fast decoding](#lightning-fast-decoding)
 
 ### Comparison With Other Serialization Formats
 
@@ -214,15 +214,15 @@ export function decode(encoded: Uint8Array, ...fieldIndex: number[]): Uint8Array
 
 That's it, this 15 lines of code is the entire logic of the decoder.
 
-## Near Instant Decoding
+## Lightning Fast Decoding
 
 While many serialization formats require linear parsing to find a specific value, akin to reading a book page-by-page, Odette uses a jump table header for direct access. This allows the decoder to _teleport_ straight to the required field without scanning the rest of the data.
 
 ### Jump Table Header
 
-Instead of parsing an entire message from start to finish, Odette uses a jump table header that acts like a set of pointers. Retrieval time depends only on how deep the field is nested, not how large the overall object is, allowing you to _teleport_ by field coordinates to retrieve data at near-instant.
+Instead of parsing an entire message from start to finish, Odette uses a jump table header that acts like a set of pointers. Retrieval time depends only on how deep the field is nested, not how large the overall object is, allowing you to _teleport_ by field coordinates to retrieve data in $O(\text{depth})$ time.
 
-The decoding time complexity is $O(\text{depth})$. If your data structure is flat, having only 1 level, then accessing any fields is $O(1)$, because $\text{depth} = 1$.
+If your data structure is flat, having only 1 level, then accessing any fields is $O(1)$, because $\text{depth} = 1$.
 
 ## Behind The Name
 
