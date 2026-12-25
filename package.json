@@ -1,6 +1,6 @@
 {
   "name": "@melissa-s11n/odette",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "A lightweight zero-dependency serialization lib.",
   "files": [
     "dist"
