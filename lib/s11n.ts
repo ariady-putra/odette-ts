@@ -1,5 +1,3 @@
-import { concatUint8Arrays, stringToUint8Array, uint8ArrayToString } from "uint8array-extras";
-
 /**
  * Serializes an object.
  * 
@@ -32,7 +30,7 @@ export function encode(data: Object): Uint8Array {
     switch (typeOfValue) {
       case "string":
         {
-          const bytes = stringToUint8Array(value);
+          const bytes = new TextEncoder().encode(value);
           fieldValues.push(bytes);
           fieldLengths.push(bytes.length);
           totalLength += BigInt(bytes.length);
@@ -110,7 +108,7 @@ export function encode(data: Object): Uint8Array {
     [headerLength],
   );
 
-  return concatUint8Arrays([
+  return concatBytes([
     new Uint8Array([byteScheme]),
     ...offsets.map(
       (offset) =>
@@ -347,7 +345,7 @@ export const isUndefined = isNull;
  */
 export const toString =
   (decoded: Uint8Array) =>
-    uint8ArrayToString(decoded);
+    new TextDecoder().decode(decoded);
 
 /**
  * Converts some bytes into `bigint` assuming little-endian order.
@@ -440,4 +438,28 @@ function numToBytesLE(num: number | bigint, bytes?: number) {
   }
 
   return arr;
+}
+
+/**
+ * Concatenates an array of bytes (i.e., `byte[][]`).
+ * 
+ * @param bytes The array of bytes to concatenate.
+ * 
+ * @returns The concatenated bytes.
+ */
+function concatBytes(bytes: Uint8Array[]) {
+  const len = bytes.reduce(
+    (sum, byte) =>
+      sum + byte.byteLength,
+    0,
+  );
+  const concatenated = new Uint8Array(len);
+
+  let offset = 0;
+  for (const b of bytes) {
+    concatenated.set(b, offset);
+    offset += b.byteLength;
+  }
+
+  return concatenated;
 }

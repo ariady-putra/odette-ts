@@ -7,10 +7,6 @@ settings:
 importers:
 
   .:
-    dependencies:
-      uint8array-extras:
-        specifier: ^1.6.0
-        version: 1.6.0
     devDependencies:
       tsx:
         specifier: ^4.23.16
@@ -323,10 +319,6 @@ packages:
     engines: {node: '>=16.20.0'}
     hasBin: true
 
-  uint8array-extras@1.6.0:
-    resolution: {integrity: sha512-8iAasVS4wUx0gPLjH8Xtz2PeDzTSiy8QiLGu2DT3X5GU+egFEQhpnbtkehbAwjvDcxIERmCYcysiODFmE3Ud0Q==}
-    engines: {node: '>=18'}
-
 snapshots:
 
   '@esbuild/aix-ppc64@0.28.2':
@@ -531,5 +523,3 @@ snapshots:
       '@typescript/typescript-sunos-x64': 7.1.2
       '@typescript/typescript-win32-arm64': 7.1.2
       '@typescript/typescript-win32-x64': 7.1.2
-
-  uint8array-extras@1.6.0: {}
