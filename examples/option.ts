@@ -16,8 +16,8 @@ Assert.deepEqual(decoded, data);
 const none = Option.none;
 Assert.deepEqual(none, []); // Option.none === []
 
-const [unwrappedValue] = Option.some("<body /");
-Assert.deepEqual(unwrappedValue, "<body /"); // Option.some(T) === [T]
+const [unwrappedValue] = Option.some("<body />");
+Assert.deepEqual(unwrappedValue, "<body />"); // Option.some(T) === [T]
 
 const encodedNone = encode(Option.none);
 Assert.ok(Option.isNone(encodedNone));
