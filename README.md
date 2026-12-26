@@ -31,7 +31,7 @@ Odette really shines if you only need to read select fields from the encoded dat
 For example, to decode some deep nested fields: `decode(encoded, i, j, k, l, ...)`;
 
 As you can see, object fields are accessed by their _coordinates_ (not byte-array indices);
-message consumers and producers just need to agree on the order of the fields.
+consumers and producers just need to agree on the order of the fields.
 
 More examples at [`./examples/`](./examples/).
 
@@ -82,7 +82,7 @@ And then it's up to the consumer on how to work with the decoded object.
 
 ## Why Use Odette
 
-Odette provides the flexibility of a schema-less format with the performance of a binary one. By allowing users to retrieve specific fields without parsing the entire message, it achieves high efficiency without requiring a rigid schema. It features:
+Odette provides the flexibility of a schema-less format with the performance of a binary one. By allowing users to directly access specific fields without decoding any sibling values or building parent objects, it achieves high efficiency without requiring a rigid schema. It features:
 
 - [Extreme space-efficiency](#space-efficiency)
 - [Zero-copy](#zero-copy)
