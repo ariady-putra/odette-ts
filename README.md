@@ -2,7 +2,7 @@
 
 > _<div align="center">Teleport Anywhere</div>_
 
-Odette is a lightweight serialization system optimized for extreme space-efficiency and lightning-fast decoding. It combines the flexibility of a schema-less format with the performance of binary serialization, allowing you to store complex nested structures while retrieving specific fields via coordinates. This enables you to _teleport_ to a value without decoding any sibling values or building parent objects.
+Odette is a lightweight serialization system optimized for extreme space-efficiency and lightning-fast decoding. It combines the flexibility of a schema-less format with the performance of binary serialization, allowing you to store complex nested structures while directly accessing specified field via its coordinate. This enables you to _teleport_ to a value without decoding any sibling values or building parent objects.
 
 ## Usage Example
 
@@ -31,7 +31,7 @@ Odette really shines if you only need to read select fields from the encoded dat
 For example, to decode some deep nested fields: `decode(encoded, i, j, k, l, ...)`;
 
 As you can see, object fields are accessed by their _coordinates_ (not byte-array indices);
-message consumers and producers just need to agree on the order of the fields.
+consumers and producers just need to agree on the order of the fields.
 
 More examples at [`./examples/`](./examples/).
 
@@ -82,7 +82,7 @@ And then it's up to the consumer on how to work with the decoded object.
 
 ## Why Use Odette
 
-Odette provides the flexibility of a schema-less format with the performance of a binary one. By allowing users to retrieve specific fields without parsing the entire message, it achieves high efficiency without requiring a rigid schema. It features:
+Odette provides the flexibility of a schema-less format with the performance of a binary one. By allowing users to directly access specific fields without decoding any sibling values or building parent objects, it achieves high efficiency without requiring a rigid schema. It features:
 
 - [Extreme space-efficiency](#space-efficiency)
 - [Zero-copy](#zero-copy)
@@ -138,7 +138,7 @@ To further minimize overhead, Odette employs **adaptive offset byte sizes**. Bec
 
 ### Adaptive Offset Byte Size
 
-Adaptive offset byte size allows different parts of the object to use the smallest possible _byte-scheme_ to determine the size of each offset-byte. The serializer automatically adjusts the size of its internal offsets based on the total size of the data. This prevents small objects from being bloated by oversized headers, ensuring encoded data remains as compact as possible without manual configuration.
+Adaptive offset byte size allows different parts of the object to use the smallest possible _byte-scheme_ to determine the size of each offset-byte. The serializer automatically adjusts the size of its internal offsets based on the total size of the data. This prevents small objects from being bloated by oversized headers, ensuring encoded data remains as compact as possible. Each child object is self-contained, independent from the _byte-scheme_ of the parent structure.
 
 Message header structure is as follows:
 
