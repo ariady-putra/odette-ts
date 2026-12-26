@@ -25,65 +25,43 @@ export function encode(data: Object): Uint8Array {
   const fieldLengths = [];
   let totalLength = 0n;
 
-  for (const value of values) {
+  for (let value of values) {
+    value ??= "";
+
+    let bytes: Uint8Array;
+
     const typeOfValue = typeof value;
     switch (typeOfValue) {
       case "string":
-        {
-          const bytes = new TextEncoder().encode(value);
-          fieldValues.push(bytes);
-          fieldLengths.push(bytes.length);
-          totalLength += BigInt(bytes.length);
-          break;
-        }
+        bytes = new TextEncoder().encode(value);
+        break;
 
       case "number":
       case "bigint":
-        {
-          const bytes = numToBytesLE(value);
-          fieldValues.push(bytes);
-          fieldLengths.push(bytes.length);
-          totalLength += BigInt(bytes.length);
-          break;
-        }
+        bytes = numToBytesLE(value);
+        break;
 
       case "boolean":
-        {
-          const bytes = numToBytesLE(value ? 1 : 0);
-          fieldValues.push(bytes);
-          fieldLengths.push(bytes.length);
-          totalLength += BigInt(bytes.length);
-          break;
-        }
+        bytes = numToBytesLE(value ? 1 : 0);
+        break;
 
       case "object":
-        {
-          const bytes = encode(value);
-          fieldValues.push(bytes);
-          fieldLengths.push(bytes.length);
-          totalLength += BigInt(bytes.length);
-          break;
-        }
+        bytes = encode(value);
+        break;
 
-      case "undefined":
-        {
-          const bytes = encode([]);
-          fieldValues.push(bytes);
-          fieldLengths.push(bytes.length);
-          totalLength += BigInt(bytes.length);
-          break;
-        }
+      // @deprecated
+      // case "undefined":
+      //   bytes = encode([]);
+      //   break;
 
       default:
-        {
-          throw new Error(
-            "Unsupported type of value",
-            {
-              cause: { value, type: typeOfValue },
-            },
-          );
-        }
+        bytes = new TextEncoder().encode("");
+        break;
     }
+
+    fieldValues.push(bytes);
+    fieldLengths.push(bytes.length);
+    totalLength += BigInt(bytes.length);
   }
 
   let byteScheme = 1;
@@ -313,12 +291,9 @@ export function decode(encoded: Uint8Array, ...fieldIndex: number[]): Uint8Array
  * 
  * @returns `true` if the value is null/undefined.
  */
-export function isNull(decoded: Uint8Array) {
-  const [byteScheme, a, ...z] = decoded;
-  return decoded.length === 1 + byteScheme &&
-    a === 1 + byteScheme &&
-    z.every((v) => !v);
-}
+export const isNull =
+  (decoded: Uint8Array) =>
+    !decoded.byteLength;
 
 /**
  * Alias for `isNull`. Checks if the decoded bytes represent an undefined value.
@@ -421,13 +396,12 @@ export const toBoolean =
 function numToBytesLE(num: number | bigint, bytes?: number) {
   let big = BigInt(num);
   if (big < 0n) {
-    if (!bytes) throw Error(
-      "negative number can not be serialized without knowing bytes length");
+    if (!bytes) throw Error(`The number ${num} is not supported`);
 
     big = (1n << BigInt(bytes * 8)) + big;
-    if (big < 0n) throw Error("negative number underflow");
+    if (big < 0n) throw Error("Negative number underflow");
   }
-  if (bytes && big >= 2n ** BigInt(bytes * 8)) throw new Error("number overflow");
+  if (bytes && big >= 2n ** BigInt(bytes * 8)) throw new Error("Number overflow");
 
   const len = bytes ?? (big === 0n ? 1 : Math.ceil(big.toString(2).length / 8));
   const arr = new Uint8Array(len);
