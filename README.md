@@ -48,6 +48,8 @@ pnpm i @melissa-s11n/odette
 
 ## Supported Value Types
 
+The serializer is designed to handle object/array type at the top level, the following is the list of supported value types:
+
 - String (NOTE: `""` is indistinguishable from decoded `null`|`undefined`,
   if you need to distinguish between an empty string and null or undefined,
   use the Option [wrapper](./lib/option.ts); i.e., `Option.some("")`)
