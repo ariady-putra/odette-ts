@@ -48,15 +48,18 @@ pnpm i @melissa-s11n/odette
 
 ## Supported Value Types
 
-- Unbounded text (`string`)
+- String (NOTE: `""` is indistinguishable from decoded `null`|`undefined`,
+  if you need to distinguish between an empty string and null or undefined,
+  use the Option [wrapper](./lib/option.ts); i.e., `Option.some("")`)
 - Unsigned integer (`number` and `bigint`)
-- Boolean (`true` decodes into `1`, and `false` into `0`)
+- Boolean (`true` is represented as `1`, and `false` as `0`)
+- Null and undefined (represented as `""`)
 - Array and nested/recursive object
-- Null (decodes into `[]`)
-- Undefined (decodes into `[]`)
 - Option [wrapper](./lib/option.ts):
-  - `none` (decodes into `[]`)
-  - `some(T)` (decodes into `[T]`)
+  - `none` (represented as `[]`)
+  - `some(T)` (represented as `[T]`)
+
+  Option usage examples, here: [./examples/option.ts](./examples/option.ts).
 
 > [!NOTE]
 > The underlying encoder doesn't care WHAT type of data you store, it only cares WHERE you store the data.
@@ -64,11 +67,9 @@ pnpm i @melissa-s11n/odette
 
 ### Unsupported Value Types
 
-- Negative `number`
 - Negative `bigint`
-- Floating `number`
-- Symbol
-- Function
+- Negative and floating `number`
+- Function and symbol (represented as `""`; indistinguishable from null, undefined, and empty string)
 
 A possible solution to encode negative and/or floating numbers is by representing them as objects.
 For example, to encode `-1234.56789000`:

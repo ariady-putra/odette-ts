@@ -12,7 +12,9 @@ export const some = <T>(value: T): [T] => [value];
  */
 export const isNone =
   (encodedOption: Uint8Array) =>
-    s11n.isNull(encodedOption);
+    encodedOption.byteLength === 2 &&
+    encodedOption.at(0) === 1 &&
+    encodedOption.at(1) === 2;
 
 /**
  * Checks if the serialized `Option` represents `some` value.
