@@ -268,9 +268,8 @@ export const arrayLength = elementCount;
  * @returns The bytes of the value.
  */
 export function decode(encoded: Uint8Array, ...fieldIndex: number[]): Uint8Array {
-  const [curr, ...next] = fieldIndex;
-
-  const [byteScheme] = encoded;
+  const curr = fieldIndex[0];
+  const byteScheme = encoded[0];
 
   const b = 1 + curr * byteScheme;
   const e = 1 + (curr + 1) * byteScheme;
@@ -280,7 +279,7 @@ export function decode(encoded: Uint8Array, ...fieldIndex: number[]): Uint8Array
 
   const decoded = encoded.subarray(begin, end);
 
-  return next.length ? decode(decoded, ...next) : decoded;
+  return fieldIndex.length > 1 ? decode(decoded, ...fieldIndex.slice(1)) : decoded;
 }
 
 //#region Decoded data utils
