@@ -134,8 +134,7 @@ assert.deepEqual(decoded, data);
 
 ### Benchmark Results
 
-- [Molecule](https://productionresultssa8.blob.core.windows.net/actions-results/2cee84e9-b8c9-8e70-bfdf-7394887432e1/workflow-job-run-dcb4d485-17e9-57ee-8c47-7a42ac17d515/logs/job/job-logs.txt?rsct=text%2Fplain&se=2026-12-27T07%3A39%3A25Z&sig=MDj7C%2FbMQb2PUTjGDkwlevU06pExJjenFG1cLRO7Q0k%3D&ske=2026-12-27T10%3A14%3A30Z&skoid=ca7593d4-ee42-46cd-af88-8b886a2f84eb&sks=b&skt=2026-12-27T06%3A14%3A30Z&sktid=398a6654-997b-47e9-b12b-9515b896b4de&skv=2025-11-05&sp=r&spr=https&sr=b&st=2026-12-27T07%3A29%3A20Z&sv=2025-11-05) (`Ctrl+F`: `benchmark`)
-  - Benchmark [source code](https://github.com/ariady-putra/ckbuilder/blob/main/week-5/ccc-mol/src/advanced.ts#L549)
+- [Molecule](https://github.com/ariady-putra/ckbuilder/blob/main/week-5/ccc-mol/benchmark.txt)
 - TODO: Other serializers!
 
 ## Space Efficiency
