@@ -209,7 +209,7 @@ Because the decoder accesses `Uint8Array` views instead of copying any bytes, it
 
 ```ts
 export function decode(encoded: Uint8Array, ...fieldIndex: number[]): Uint8Array {
-  const [curr, ...next] = fieldIndex;
+  const curr = fieldIndex[0];
 
   const [byteScheme] = encoded;
 
@@ -221,7 +221,7 @@ export function decode(encoded: Uint8Array, ...fieldIndex: number[]): Uint8Array
 
   const decoded = encoded.subarray(begin, end); // Uint8Array view
 
-  return next.length ? decode(decoded, ...next) : decoded;
+  return fieldIndex.length > 1 ? decode(decoded, ...fieldIndex.slice(1)) : decoded;
 }
 ```
 
