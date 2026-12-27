@@ -210,8 +210,7 @@ Because the decoder accesses `Uint8Array` views instead of copying any bytes, it
 ```ts
 export function decode(encoded: Uint8Array, ...fieldIndex: number[]): Uint8Array {
   const curr = fieldIndex[0];
-
-  const [byteScheme] = encoded;
+  const byteScheme = encoded[0];
 
   const b = 1 + curr * byteScheme;
   const e = 1 + (curr + 1) * byteScheme;
@@ -219,13 +218,13 @@ export function decode(encoded: Uint8Array, ...fieldIndex: number[]): Uint8Array
   const begin = toNumber(encoded.subarray(b, b + byteScheme));
   const end = toNumber(encoded.subarray(e, e + byteScheme));
 
-  const decoded = encoded.subarray(begin, end); // Uint8Array view
+  const decoded = encoded.subarray(begin, end);
 
   return fieldIndex.length > 1 ? decode(decoded, ...fieldIndex.slice(1)) : decoded;
 }
 ```
 
-That's it, this 15 lines of code is the entire logic of the decoder.
+That's it, this 14 lines of code is the entire logic of the decoder.
 
 ## Lightning Fast Decoding
 
