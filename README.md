@@ -134,7 +134,7 @@ assert.deepEqual(decoded, data);
 
 ### Benchmark Results
 
-- [Molecule](https://github.com/ariady-putra/ckbuilder/blob/main/week-5/ccc-mol/benchmark.txt)
+- [Molecule](https://github.com/ariady-putra/ckbuilder/blob/main/week-5/ccc-mol/benchmark.txt) (benchmark [source code](https://github.com/ariady-putra/ckbuilder/blob/main/week-5/ccc-mol/src/advanced.ts#L549))
 - TODO: Other serializers!
 
 ## Space Efficiency
