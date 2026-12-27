@@ -48,6 +48,8 @@ pnpm i @melissa-s11n/odette
 
 ## Supported Value Types
 
+The serializer is designed to handle object/array type at the top level in mind, the following is the list of supported value types:
+
 - String (NOTE: `""` is indistinguishable from decoded `null`|`undefined`,
   if you need to distinguish between an empty string and null or undefined,
   use the Option [wrapper](./lib/option.ts); i.e., `Option.some("")`)
@@ -130,6 +132,12 @@ const decoded = {
 assert.deepEqual(decoded, data);
 ```
 
+### Benchmark Results
+
+- [Molecule](https://productionresultssa8.blob.core.windows.net/actions-results/2cee84e9-b8c9-8e70-bfdf-7394887432e1/workflow-job-run-dcb4d485-17e9-57ee-8c47-7a42ac17d515/logs/job/job-logs.txt?rsct=text%2Fplain&se=2026-12-27T07%3A39%3A25Z&sig=MDj7C%2FbMQb2PUTjGDkwlevU06pExJjenFG1cLRO7Q0k%3D&ske=2026-12-27T10%3A14%3A30Z&skoid=ca7593d4-ee42-46cd-af88-8b886a2f84eb&sks=b&skt=2026-12-27T06%3A14%3A30Z&sktid=398a6654-997b-47e9-b12b-9515b896b4de&skv=2025-11-05&sp=r&spr=https&sr=b&st=2026-12-27T07%3A29%3A20Z&sv=2025-11-05) (`Ctrl+F`: `benchmark`)
+  - Benchmark [source code](https://github.com/ariady-putra/ckbuilder/blob/main/week-5/ccc-mol/src/advanced.ts#L549)
+- TODO: Other serializers!
+
 ## Space Efficiency
 
 Odette achieves maximum space-efficiency by remaining type-agnostic, type-conversion is delegated to the consumer, allowing the decoder to operate on raw bytes only. This design results in a streamlined structure consisting of a compact header and a raw data body, entirely devoid of delimiters or redundant metadata.
@@ -167,9 +175,9 @@ Header: [2, 0, 5, 0, 12, .., ..]
 This means:
 
 - `[2]`: byte-scheme 2 (offset byte size for this group is 2-byte)
-- `[0, 5]`: the start index of the first item is $\text{numLeFromBytes}([0,5]) = {1280}$ and the total message length of this group is **located** at `[1278..1280]`
+- `[0, 5]`: the start index of the first item is $\text{numFromBytesLE}([0,5]) = {1280}$ and the total message length of this group is **located** at `[1278..1280]`
 
-The implication is that the root object might use a larger byte-scheme while nested objects with short length use a smaller byte-scheme.
+The implication is that the parent object might use a larger byte-scheme while nested objects with shorter length use a smaller byte-scheme.
 For example:
 
 ```json
