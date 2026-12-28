@@ -12,7 +12,8 @@
   "scripts": {
     "dev": "tsx src/index.ts",
     "test": "tsx tests.ts",
-    "build": "tsc"
+    "build": "tsc",
+    "bench:json": "tsx ./benchmarks/json.ts"
   },
   "keywords": [],
   "author": "Ariady Putra <ariady.putra@gmail.com> (https://github.com/ariady-putra)",
