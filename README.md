@@ -134,6 +134,7 @@ assert.deepEqual(decoded, data);
 
 ### Benchmark Results
 
+- [JSON](./benchmarks/json.txt) (benchmark [source code](./benchmarks/json.ts))
 - [Molecule](https://github.com/ariady-putra/ckbuilder/blob/main/week-5/ccc-mol/benchmark.txt) (benchmark [source code](https://github.com/ariady-putra/ckbuilder/blob/main/week-5/ccc-mol/src/advanced.ts#L549))
 - TODO: Other serializers!
 
@@ -197,11 +198,11 @@ For example:
 }
 ```
 
-The encoder supports up until **byte-scheme**:`255` (maximum message length: ${256}^{255}$, $\sim{10}^{584}$ quettabytes including the header).
+The encoder supports up until **byte-scheme**:`255` (theoretical max message length: ${256}^{255}$, $\sim{10}^{584}$ quettabytes including the header).
 
 ## Zero Copy
 
-Zero copy is a technique to access data without making unnecessary copies between memory buffers. Odette's decoder is zero copy, meaning it doesn't duplicate any of the original bytes, avoiding a separate byte-buffer allocation for the decoded value.
+Odette's decoder is zero copy, it doesn't duplicate any of the original bytes, avoiding a separate byte-buffer allocation for the decoded value.
 
 ### Buffer Slicing
 
@@ -209,22 +210,27 @@ Because the decoder accesses `Uint8Array` views instead of copying any bytes, it
 
 ```ts
 export function decode(encoded: Uint8Array, ...fieldIndex: number[]): Uint8Array {
-  const curr = fieldIndex[0];
-  const byteScheme = encoded[0];
+  let start = 0;
+  let finish = encoded.length;
 
-  const b = 1 + curr * byteScheme;
-  const e = 1 + (curr + 1) * byteScheme;
+  for (const curr of fieldIndex) {
+    const byteScheme = encoded[start];
 
-  const begin = toNumber(encoded.subarray(b, b + byteScheme));
-  const end = toNumber(encoded.subarray(e, e + byteScheme));
+    const b = start + 1 + curr * byteScheme;
+    const e = start + 1 + (curr + 1) * byteScheme;
 
-  const decoded = encoded.subarray(begin, end);
+    const begin = toNumber(encoded.subarray(b, b + byteScheme));
+    const end = toNumber(encoded.subarray(e, e + byteScheme));
 
-  return fieldIndex.length > 1 ? decode(decoded, ...fieldIndex.slice(1)) : decoded;
+    finish = start + end;
+    start += begin;
+  }
+
+  return encoded.subarray(start, finish);
 }
 ```
 
-That's it, this 14 lines of code is the entire logic of the decoder.
+That's it, this <20 lines of code is the entire logic of the decoder.
 
 ## Lightning Fast Decoding
 
@@ -232,7 +238,7 @@ While many serialization formats require linear parsing to find a specific value
 
 ### Jump Table Header
 
-Instead of parsing an entire message from start to finish, Odette uses a jump table header that acts like a set of pointers. Retrieval time depends only on how deep the field is nested, not how large the overall object is, allowing you to _teleport_ by field coordinates to retrieve data in $O(\text{depth})$ time.
+Instead of parsing an entire message from start to finish, Odette uses a jump table header that acts like a set of pointers. Retrieval time depends on how deep the field is nested, instead of how large the object is, allowing you to _teleport_ by field coordinates to retrieve data in $O(\text{depth})$ time.
 
 If your data structure is flat, having only 1 level, then accessing any fields is $O(1)$, because $\text{depth} = 1$.
 
