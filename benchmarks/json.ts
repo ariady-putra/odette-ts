@@ -3,7 +3,6 @@ import * as assert from "node:assert";
 
 const RUNS_PER_TEST = 1_000;
 const WARMUP_RUNS = 100;
-const MAX_DEPTH = 255;
 
 type Scenario = {
   name: string;
@@ -73,17 +72,18 @@ function countResults(differences: bigint[]) {
 
 function runBenchmark() {
   const scenarios: Scenario[] = [
-    { name: "Deep nesting (depth 50)", type: "deep", value: 50 },
-    { name: "Deep nesting (depth 250)", type: "deep", value: 250 },
-    { name: "Wide object (1000 fields)", type: "wide", value: 1_000 },
+    // Deep
+    { name: "Deep nesting (depth 1000)", type: "deep", value: 1000 },
+    { name: "Deep nesting (depth 2000)", type: "deep", value: 2000 },
+    { name: "Deep nesting (depth 3000)", type: "deep", value: 3000 },
+
+    // Wide
+    { name: "Wide object (1000 fields)", type: "wide", value: 1000 },
+    { name: "Wide object (2000 fields)", type: "wide", value: 2000 },
+    { name: "Wide object (3000 fields)", type: "wide", value: 3000 },
   ];
 
   for (const scenario of scenarios) {
-    if (scenario.type === "deep" && scenario.value > MAX_DEPTH) {
-      console.log(`Skipping ${scenario.name}: exceeds MAX_DEPTH (${MAX_DEPTH})`);
-      continue;
-    }
-
     const data = scenario.type === "deep"
       ? createDeepObject(scenario.value)
       : createWideObject(scenario.value);

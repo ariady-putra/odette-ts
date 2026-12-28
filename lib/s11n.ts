@@ -30,8 +30,7 @@ export function encode(data: Object): Uint8Array {
 
     let bytes: Uint8Array;
 
-    const typeOfValue = typeof value;
-    switch (typeOfValue) {
+    switch (typeof value) {
       case "string":
         bytes = new TextEncoder().encode(value);
         break;
@@ -268,18 +267,23 @@ export const arrayLength = elementCount;
  * @returns The bytes of the value.
  */
 export function decode(encoded: Uint8Array, ...fieldIndex: number[]): Uint8Array {
-  const curr = fieldIndex[0];
-  const byteScheme = encoded[0];
+  let start = 0;
+  let finish = encoded.length;
 
-  const b = 1 + curr * byteScheme;
-  const e = 1 + (curr + 1) * byteScheme;
+  for (const curr of fieldIndex) {
+    const byteScheme = encoded[start];
 
-  const begin = toNumber(encoded.subarray(b, b + byteScheme));
-  const end = toNumber(encoded.subarray(e, e + byteScheme));
+    const b = start + 1 + curr * byteScheme;
+    const e = start + 1 + (curr + 1) * byteScheme;
 
-  const decoded = encoded.subarray(begin, end);
+    const begin = toNumber(encoded.subarray(b, b + byteScheme));
+    const end = toNumber(encoded.subarray(e, e + byteScheme));
 
-  return fieldIndex.length > 1 ? decode(decoded, ...fieldIndex.slice(1)) : decoded;
+    finish = start + end;
+    start += begin;
+  }
+
+  return encoded.subarray(start, finish);
 }
 
 //#region Decoded data utils

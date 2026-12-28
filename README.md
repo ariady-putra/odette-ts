@@ -202,7 +202,7 @@ The encoder supports up until **byte-scheme**:`255` (theoretical max message len
 
 ## Zero Copy
 
-Zero copy is a technique to access data without making unnecessary copies between memory buffers. Odette's decoder is zero copy, meaning it doesn't duplicate any of the original bytes, avoiding a separate byte-buffer allocation for the decoded value.
+Odette's decoder is zero copy, it doesn't duplicate any of the original bytes, avoiding a separate byte-buffer allocation for the decoded value.
 
 ### Buffer Slicing
 
@@ -210,22 +210,27 @@ Because the decoder accesses `Uint8Array` views instead of copying any bytes, it
 
 ```ts
 export function decode(encoded: Uint8Array, ...fieldIndex: number[]): Uint8Array {
-  const curr = fieldIndex[0];
-  const byteScheme = encoded[0];
+  let start = 0;
+  let finish = encoded.length;
 
-  const b = 1 + curr * byteScheme;
-  const e = 1 + (curr + 1) * byteScheme;
+  for (const curr of fieldIndex) {
+    const byteScheme = encoded[start];
 
-  const begin = toNumber(encoded.subarray(b, b + byteScheme));
-  const end = toNumber(encoded.subarray(e, e + byteScheme));
+    const b = start + 1 + curr * byteScheme;
+    const e = start + 1 + (curr + 1) * byteScheme;
 
-  const decoded = encoded.subarray(begin, end);
+    const begin = toNumber(encoded.subarray(b, b + byteScheme));
+    const end = toNumber(encoded.subarray(e, e + byteScheme));
 
-  return fieldIndex.length > 1 ? decode(decoded, ...fieldIndex.slice(1)) : decoded;
+    finish = start + end;
+    start += begin;
+  }
+
+  return encoded.subarray(start, finish);
 }
 ```
 
-That's it, this 14 lines of code is the entire logic of the decoder.
+That's it, this <20 lines of code is the entire logic of the decoder.
 
 ## Lightning Fast Decoding
 
