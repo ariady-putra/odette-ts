@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 jobs:
-  bench:
+  json:
     runs-on: ubuntu-latest
     strategy:
       matrix:
