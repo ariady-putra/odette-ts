@@ -198,7 +198,7 @@ For example:
 }
 ```
 
-The encoder supports up until **byte-scheme**:`255` (maximum message length: ${256}^{255}$, $\sim{10}^{584}$ quettabytes including the header).
+The encoder supports up until **byte-scheme**:`255` (theoretical maximum message length: ${256}^{255}$, $\sim{10}^{584}$ quettabytes including the header).
 
 ## Zero Copy
 
@@ -233,7 +233,7 @@ While many serialization formats require linear parsing to find a specific value
 
 ### Jump Table Header
 
-Instead of parsing an entire message from start to finish, Odette uses a jump table header that acts like a set of pointers. Retrieval time depends only on how deep the field is nested, not how large the overall object is, allowing you to _teleport_ by field coordinates to retrieve data in $O(\text{depth})$ time.
+Instead of parsing an entire message from start to finish, Odette uses a jump table header that acts like a set of pointers. Retrieval time depends on how deep the field is nested, instead of how large the object is, allowing you to _teleport_ by field coordinates to retrieve data in $O(\text{depth})$ time.
 
 If your data structure is flat, having only 1 level, then accessing any fields is $O(1)$, because $\text{depth} = 1$.
 
