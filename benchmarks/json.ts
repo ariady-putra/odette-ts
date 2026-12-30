@@ -1,7 +1,7 @@
 import { decode, encode, toString } from "../lib/s11n";
 import * as assert from "node:assert";
 
-const RUNS_PER_TEST = 1_000;
+const RUNS_PER_TEST = 10000;
 const WARMUP_RUNS = 100;
 
 type Scenario = {
@@ -15,7 +15,7 @@ type Timed<T> = {
   duration: bigint;
 };
 
-function createDeepObject(depth: number): Record<string, any> {
+function createDeepObject(depth: number): Record<string, string> {
   const root: Record<string, any> = {};
   let current = root;
 
@@ -154,47 +154,6 @@ function runBenchmark() {
     console.log(`S11N average: ${averageNs(s11nDurations).toLocaleString(undefined, { maximumFractionDigits: 2 })} ns`);
     console.log(`JSON average: ${averageNs(jsonDurations).toLocaleString(undefined, { maximumFractionDigits: 2 })} ns\n`);
   }
-
-  const wideData = createWideObject(1_000);
-  const jsonText = JSON.stringify(wideData);
-  const s11nEncode = () => encode(wideData);
-  const jsonStringify = () => JSON.stringify(wideData);
-
-  for (let i = 0; i < WARMUP_RUNS; i++) {
-    if (i % 2 === 0) {
-      s11nEncode();
-      jsonStringify();
-    } else {
-      jsonStringify();
-      s11nEncode();
-    }
-  }
-
-  const s11nEncodeDurations: bigint[] = [];
-  const jsonStringifyDurations: bigint[] = [];
-  let lastS11n: Uint8Array | undefined;
-  let lastJson: string | undefined;
-
-  for (let i = 0; i < RUNS_PER_TEST; i++) {
-    if (i % 2 === 0) {
-      const s11nResult = time(s11nEncode);
-      const jsonResult = time(jsonStringify);
-      lastS11n = s11nResult.value;
-      lastJson = jsonResult.value;
-      s11nEncodeDurations.push(s11nResult.duration);
-      jsonStringifyDurations.push(jsonResult.duration);
-    } else {
-      const jsonResult = time(jsonStringify);
-      const s11nResult = time(s11nEncode);
-      lastJson = jsonResult.value;
-      lastS11n = s11nResult.value;
-      jsonStringifyDurations.push(jsonResult.duration);
-      s11nEncodeDurations.push(s11nResult.duration);
-    }
-  }
-
-  assert.ok(lastS11n);
-  assert.strictEqual(lastJson, jsonText);
 }
 
 try {

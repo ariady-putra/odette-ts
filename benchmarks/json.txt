@@ -1,60 +1,60 @@
 --- Deep nesting (depth 1000) ---
 S11N size: 4850 bytes
 JSON size: 8014 bytes
-S11N median: 156,259.5 ns
-JSON median: 94,078.5 ns
-Median paired difference (S11N - JSON): 61,440 ns
-Wins / losses / ties: 8 / 992 / 0
-S11N average: 167,980.37 ns
-JSON average: 96,669.31 ns
+S11N median: 148,993 ns
+JSON median: 93,582 ns
+Median paired difference (S11N - JSON): 55,641.5 ns
+Wins / losses / ties: 59 / 9941 / 0
+S11N average: 159,271.61 ns
+JSON average: 94,967.68 ns
 
 --- Deep nesting (depth 2000) ---
 S11N size: 9850 bytes
 JSON size: 16014 bytes
-S11N median: 334,427.5 ns
-JSON median: 189,854.5 ns
-Median paired difference (S11N - JSON): 137,770 ns
-Wins / losses / ties: 6 / 994 / 0
-S11N average: 356,158.56 ns
-JSON average: 202,638.21 ns
+S11N median: 310,763 ns
+JSON median: 185,510 ns
+Median paired difference (S11N - JSON): 123,538 ns
+Wins / losses / ties: 2 / 9998 / 0
+S11N average: 326,092.43 ns
+JSON average: 188,875.98 ns
 
 --- Deep nesting (depth 3000) ---
 S11N size: 14850 bytes
 JSON size: 24014 bytes
-S11N median: 511,659 ns
-JSON median: 289,585.5 ns
-Median paired difference (S11N - JSON): 215,850 ns
-Wins / losses / ties: 1 / 999 / 0
-S11N average: 538,562 ns
-JSON average: 302,319.8 ns
+S11N median: 457,613 ns
+JSON median: 272,506.5 ns
+Median paired difference (S11N - JSON): 184,833 ns
+Wins / losses / ties: 2 / 9998 / 0
+S11N average: 471,909.59 ns
+JSON average: 274,934.01 ns
 
 --- Wide object (1000 fields) ---
 S11N size: 4893 bytes
 JSON size: 14781 bytes
-S11N median: 624.5 ns
-JSON median: 155,838.5 ns
-Median paired difference (S11N - JSON): -155,167 ns
-Wins / losses / ties: 1000 / 0 / 0
-S11N average: 823.21 ns
-JSON average: 162,314.3 ns
+S11N median: 533 ns
+JSON median: 144,865.5 ns
+Median paired difference (S11N - JSON): -144,276.5 ns
+Wins / losses / ties: 10000 / 0 / 0
+S11N average: 611.5 ns
+JSON average: 147,469.63 ns
 
 --- Wide object (2000 fields) ---
 S11N size: 10893 bytes
 JSON size: 31781 bytes
-S11N median: 824.5 ns
-JSON median: 351,883 ns
-Median paired difference (S11N - JSON): -351,186.5 ns
-Wins / losses / ties: 1000 / 0 / 0
-S11N average: 958.73 ns
-JSON average: 365,545.92 ns
+S11N median: 698.5 ns
+JSON median: 325,352 ns
+Median paired difference (S11N - JSON): -324,703 ns
+Wins / losses / ties: 10000 / 0 / 0
+S11N average: 715.83 ns
+JSON average: 332,657.87 ns
 
 --- Wide object (3000 fields) ---
 S11N size: 16893 bytes
 JSON size: 48781 bytes
-S11N median: 1,317 ns
-JSON median: 631,290.5 ns
-Median paired difference (S11N - JSON): -630,112.5 ns
-Wins / losses / ties: 1000 / 0 / 0
-S11N average: 1,318.4 ns
-JSON average: 659,318.69 ns
+S11N median: 1,224.5 ns
+JSON median: 583,200 ns
+Median paired difference (S11N - JSON): -582,201 ns
+Wins / losses / ties: 10000 / 0 / 0
+S11N average: 1,053.22 ns
+JSON average: 596,360.7 ns
 
