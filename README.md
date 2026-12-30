@@ -43,7 +43,7 @@ pnpm i @melissa-s11n/odette
 
 <sup>Supply Chain Security score:</sup>
 <a href="https://socket.dev/npm/package/%40melissa-s11n%2Fodette">
-<img src="https://badge.socket.dev/npm/package/@melissa-s11n/odette/0.1.0" title="Supply Chain Security score by Socket" />
+<img src="https://badge.socket.dev/npm/package/@melissa-s11n/odette" title="Supply Chain Security score by Socket" />
 </a>
 
 ## Supported Value Types
