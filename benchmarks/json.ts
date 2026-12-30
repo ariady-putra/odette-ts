@@ -149,7 +149,11 @@ function runBenchmark() {
     console.log(`JSON size: ${jsonSize} bytes`);
     console.log(`S11N median: ${medianNs(s11nDurations).toLocaleString()} ns`);
     console.log(`JSON median: ${medianNs(jsonDurations).toLocaleString()} ns`);
-    console.log(`Median paired difference (S11N - JSON): ${medianDifference.toLocaleString()} ns`);
+    const medianDiffNs = medianNs(differences);
+    const direction = medianDiffNs < 0 ? "faster" : "slower";
+    console.log(
+      `Median paired result: S11N decode + conversion is ${Math.abs(medianDiffNs).toLocaleString()} ns ${direction} than JSON.parse + field lookup`,
+    );
     console.log(`Wins / losses / ties: ${s11nWins} / ${jsonWins} / ${ties}`);
     console.log(`S11N average: ${averageNs(s11nDurations).toLocaleString(undefined, { maximumFractionDigits: 2 })} ns`);
     console.log(`JSON average: ${averageNs(jsonDurations).toLocaleString(undefined, { maximumFractionDigits: 2 })} ns\n`);
