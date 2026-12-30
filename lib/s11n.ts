@@ -1,3 +1,6 @@
+const textEncoder = new TextEncoder();
+const textDecoder = new TextDecoder();
+
 /**
  * Serializes an object.
  * 
@@ -32,7 +35,7 @@ export function encode(data: Object): Uint8Array {
 
     switch (typeof value) {
       case "string":
-        bytes = new TextEncoder().encode(value);
+        bytes = textEncoder.encode(value);
         break;
 
       case "number":
@@ -54,7 +57,7 @@ export function encode(data: Object): Uint8Array {
       //   break;
 
       default:
-        bytes = new TextEncoder().encode("");
+        bytes = textEncoder.encode("");
         break;
     }
 
@@ -323,7 +326,7 @@ export const isUndefined = isNull;
  */
 export const toString =
   (decoded: Uint8Array) =>
-    new TextDecoder().decode(decoded);
+    textDecoder.decode(decoded);
 
 /**
  * Converts some bytes into `bigint` assuming little-endian order.
