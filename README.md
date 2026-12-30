@@ -219,11 +219,11 @@ export function decode(encoded: Uint8Array, ...fieldIndex: number[]): Uint8Array
     const b = start + 1 + curr * byteScheme;
     const e = start + 1 + (curr + 1) * byteScheme;
 
-    const begin = toNumber(encoded.subarray(b, b + byteScheme));
-    const end = toNumber(encoded.subarray(e, e + byteScheme));
+    const begin = encoded.subarray(b, b + byteScheme);
+    const end = encoded.subarray(e, e + byteScheme);
 
-    finish = start + end;
-    start += begin;
+    finish = start + toNumber(end);
+    start += toNumber(begin);
   }
 
   return encoded.subarray(start, finish);
