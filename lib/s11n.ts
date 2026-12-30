@@ -365,9 +365,17 @@ export function toBigint(decoded: Uint8Array) {
  * 
  * @returns The `number`.
  */
-export const toNumber =
-  (decoded: Uint8Array) =>
-    Number(toBigint(decoded));
+export function toNumber(decoded: Uint8Array) {
+  if (decoded.length > 4) return Number(toBigint(decoded));
+
+  let num = 0;
+
+  for (let i = 0; i < decoded.byteLength; i++) {
+    num |= decoded[i] << i * 8;
+  }
+
+  return num >>> 0;
+}
 
 /**
  * Converts some decoded data into `boolean`.
