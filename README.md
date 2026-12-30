@@ -43,7 +43,7 @@ pnpm i @melissa-s11n/odette
 
 <sup>Supply Chain Security score:</sup>
 <a href="https://socket.dev/npm/package/%40melissa-s11n%2Fodette">
-<img src="https://badge.socket.dev/npm/package/@melissa-s11n/odette/0.1.0" title="Supply Chain Security score by Socket" />
+<img src="https://badge.socket.dev/npm/package/@melissa-s11n/odette" title="Supply Chain Security score by Socket" />
 </a>
 
 ## Supported Value Types
@@ -219,11 +219,11 @@ export function decode(encoded: Uint8Array, ...fieldIndex: number[]): Uint8Array
     const b = start + 1 + curr * byteScheme;
     const e = start + 1 + (curr + 1) * byteScheme;
 
-    const begin = toNumber(encoded.subarray(b, b + byteScheme));
-    const end = toNumber(encoded.subarray(e, e + byteScheme));
+    const begin = encoded.subarray(b, b + byteScheme);
+    const end = encoded.subarray(e, e + byteScheme);
 
-    finish = start + end;
-    start += begin;
+    finish = start + toNumber(end);
+    start += toNumber(begin);
   }
 
   return encoded.subarray(start, finish);
@@ -245,3 +245,7 @@ If your data structure is flat, having only 1 level, then accessing any fields i
 ## Behind The Name
 
 The name **Odette** comes from the term $O(\text{depth})$, which sounds almost like "_Odette_".
+
+---
+
+> _<div align="center"><pre>decode(encoded, 1, 2, 3, 4, 5, 6, 7); // all chevrons encoded and locked, ready to decode</pre></div>_
