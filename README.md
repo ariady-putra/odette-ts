@@ -246,4 +246,6 @@ If your data structure is flat, having only 1 level, then accessing any fields i
 
 The name **Odette** comes from the term $O(\text{depth})$, which sounds almost like "_Odette_".
 
+---
+
 > _<div align="center"><pre>decode(encoded, 1, 2, 3, 4, 5, 6, 7); // all chevrons encoded and locked, ready to decode</pre></div>_
