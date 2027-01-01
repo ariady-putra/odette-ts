@@ -140,7 +140,7 @@ assert.deepEqual(decoded, data);
 
 ### Performance Tip
 
-Calling `decode(encoded, i, j, k, l, ...)` is convenient, but if you need to loop over a field's elements, you can "cache" partically decoded objects.
+Calling `decode(encoded, i, j, k, l, ...)` is convenient, but if you need to loop over a field's elements, you can "cache" partially decoded objects.
 For example:
 
 ```ts
@@ -148,7 +148,7 @@ const ijkCache = decode(encoded, i, j, k);
 const ijkCount = elementCount(ijkCache);
 for (let l = 0; l < ijkCount; l++) {
   decode(encoded, i, j, k, l); // convenient, no need to create a cache variable
-  decode(ijkCache, l); // performant, by caching partically decoded object
+  decode(ijkCache, l); // performant, by caching partially decoded object
 }
 ```
 
