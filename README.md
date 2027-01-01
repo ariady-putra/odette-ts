@@ -135,8 +135,22 @@ assert.deepEqual(decoded, data);
 ### Benchmark Results
 
 - [JSON](./benchmarks/json.txt) (benchmark [source code](./benchmarks/json.ts))
-- [Molecule](https://github.com/ariady-putra/ckbuilder/blob/main/week-5/ccc-mol/benchmark.txt) (benchmark [source code](https://github.com/ariady-putra/ckbuilder/blob/main/week-5/ccc-mol/src/advanced.ts#L549))
+- [Molecule](https://github.com/ariady-putra/ckbuilder/blob/main/week-5/ccc-mol/benchmark.txt) (benchmark [source code](https://github.com/ariady-putra/ckbuilder/blob/main/week-5/ccc-mol/src/advanced.ts#L553))
 - TODO: Other serializers!
+
+### Performance Tip
+
+Calling `decode(encoded, i, j, k, l, ...)` is convenient, but if you need to loop over a field's elements, you can "cache" partically decoded objects.
+For example:
+
+```ts
+const ijkCache = decode(encoded, i, j, k);
+const ijkCount = elementCount(ijkCache);
+for (let l = 0; l < ijkCount; l++) {
+  decode(encoded, i, j, k, l); // convenient, no need to create a cache variable
+  decode(ijkCache, l); // performant, by caching partically decoded object
+}
+```
 
 ## Space Efficiency
 
